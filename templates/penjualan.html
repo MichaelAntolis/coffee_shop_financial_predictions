@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data - Coffee Shop</title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="{{ url_for('static', filename='css/style.css') }}"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <div class="header">
+        <div class="header-content">
+          <div>
+            <h1><i class="fas fa-coffee"></i> Coffee Shop</h1>
+            <p>Sistem Manajemen Penjualan</p>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="/" class="nav-link">
+            <i class="fas fa-chart-line"></i> Prediksi
+          </a>
+          <a href="/penjualan" class="nav-link active">
+            <i class="fas fa-shopping-cart"></i> Penjualan
+          </a>
+        </nav>
+      </div>
+
+      <!-- Main Content -->
+      <div class="main-content">
+        <!-- Section 1: File Management -->
+        <div class="section">
+          <h2 class="section-title">
+            <i class="fas fa-file-excel"></i> Manajemen Data Penjualan
+          </h2>
+
+          <div class="card">
+            <div class="card-body">
+              <div class="file-info" id="fileInfo">
+                <h3>
+                  <i class="fas fa-info-circle"></i> Informasi File Saat Ini
+                </h3>
+                <div class="file-details" id="fileDetails">
+                  <div class="file-item">
+                    <div class="file-icon">
+                      <i class="fas fa-file-excel" style="color: #27ae60"></i>
+                    </div>
+                    <div class="file-data">
+                      <div class="file-name" id="fileName">
+                        data_penjualan.xlsx
+                      </div>
+                      <div class="file-status" id="fileStatus">
+                        File tersedia
+                      </div>
+                    </div>
+                    <button
+                      class="btn btn-danger btn-sm"
+                      id="deleteBtn"
+                      onclick="deleteFile()"
+                    >
+                      <i class="fas fa-trash"></i> Hapus
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                class="upload-section-disabled"
+                id="uploadSectionDisabled"
+                style="display: none"
+              >
+                <h3><i class="fas fa-upload"></i> Upload File Baru</h3>
+                <div class="alert-warning">
+                  <i class="fas fa-exclamation-triangle"></i>
+                  <span
+                    >File data penjualan sudah tersedia. Hapus file terlebih
+                    dahulu sebelum mengupload file baru.</span
+                  >
+                </div>
+              </div>
+
+              <div class="upload-section" id="uploadSectionEnabled">
+                <h3><i class="fas fa-upload"></i> Upload File Baru</h3>
+                <form id="uploadForm" enctype="multipart/form-data">
+                  <div class="form-group">
+                    <label for="fileInput">Pilih File Excel (.xlsx)</label>
+                    <input
+                      type="file"
+                      id="fileInput"
+                      name="file"
+                      accept=".xlsx"
+                      required
+                    />
+                    <small class="text-muted">
+                      Format file yang didukung: .xlsx dengan kolom Id, Tanggal,
+                      Harga
+                    </small>
+                  </div>
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-upload"></i> Upload File
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Visualisasi Data (EDA Analysis) -->
+        <div class="section">
+          <h2 class="section-title">
+            <i class="fas fa-chart-bar"></i> Visualisasi Data Penjualan (EDA Analysis)
+          </h2>
+
+          <div class="charts-grid">
+            <!-- Chart 1: Jumlah Transaksi Harian -->
+            <div class="chart-card">
+              <h3><i class="fas fa-calendar-day"></i> Jumlah Transaksi Harian</h3>
+              <div class="chart-container">
+                <img id="transactionsChart" src="" alt="Grafik Jumlah Transaksi Harian" />
+                <div class="loading-spinner" id="transactionsLoading">
+                  <i class="fas fa-spinner fa-spin"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chart 2: Pendapatan Harian -->
+            <div class="chart-card">
+              <h3><i class="fas fa-money-bill-wave"></i> Pendapatan Harian</h3>
+              <div class="chart-container">
+                <img id="dailyChart" src="" alt="Grafik Pendapatan Harian" />
+                <div class="loading-spinner" id="dailyLoading">
+                  <i class="fas fa-spinner fa-spin"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chart 3: Distribusi Pendapatan -->
+            <div class="chart-card">
+              <h3>
+                <i class="fas fa-chart-pie"></i> Distribusi Pendapatan Harian
+              </h3>
+              <div class="chart-container">
+                <img
+                  id="distributionChart"
+                  src=""
+                  alt="Grafik Distribusi Pendapatan"
+                />
+                <div class="loading-spinner" id="distributionLoading">
+                  <i class="fas fa-spinner fa-spin"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chart 4: Rata-rata Pendapatan Bulanan -->
+            <div class="chart-card">
+              <h3>
+                <i class="fas fa-calendar-alt"></i> Rata-rata Pendapatan Bulanan
+              </h3>
+              <div class="chart-container">
+                <img
+                  id="monthlyChart"
+                  src=""
+                  alt="Grafik Rata-rata Pendapatan Bulanan"
+                />
+                <div class="loading-spinner" id="monthlyLoading">
+                  <i class="fas fa-spinner fa-spin"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div class="loading-overlay" id="loadingOverlay" style="display: none">
+          <div class="loading-content">
+            <div class="spinner"></div>
+            <h3>Sedang memproses...</h3>
+            <p>Mohon tunggu sebentar</p>
+          </div>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div class="alert" id="messageAlert" style="display: none">
+          <div class="alert-content">
+            <i class="fas fa-check-circle" id="alertIcon"></i>
+            <span id="alertMessage"></span>
+          </div>
+        </div>
+      </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+      $(document).ready(function () {
+        loadCharts();
+        checkFileExists();
+      });
+
+      function loadCharts() {
+        console.log("Loading all charts...");
+
+        $(".loading-spinner").show();
+        $('img[id$="Chart"]').hide();
+
+        $("#transactionsChart").attr("src", "").hide();
+        $("#dailyChart").attr("src", "").hide();
+        $("#distributionChart").attr("src", "").hide();
+        $("#monthlyChart").attr("src", "").hide();
+
+        setTimeout(() => {
+          console.log("Starting transactions chart load...");
+          loadChart("transactions", "/get_transactions_chart");
+        }, 100);
+
+        setTimeout(() => {
+          console.log("Starting daily chart load...");
+          loadChart("daily", "/get_sales_chart");
+        }, 500);
+
+        setTimeout(() => {
+          console.log("Starting distribution chart load...");
+          loadChart("distribution", "/get_distribution_chart");
+        }, 900);
+
+        setTimeout(() => {
+          console.log("Starting monthly chart load...");
+          loadChart("monthly", "/get_monthly_chart");
+        }, 1300);
+
+        setTimeout(() => {
+          checkAllChartsLoaded();
+        }, 15000); 
+      }
+
+      function checkAllChartsLoaded() {
+        const transactionsLoaded = $("#transactionsChart").is(":visible");
+        const dailyLoaded = $("#dailyChart").is(":visible");
+        const distributionLoaded = $("#distributionChart").is(":visible");
+        const monthlyLoaded = $("#monthlyChart").is(":visible");
+
+        console.log("Chart loading status:", {
+          transactions: transactionsLoaded,
+          daily: dailyLoaded,
+          distribution: distributionLoaded,
+          monthly: monthlyLoaded
+        });
+
+        if (!transactionsLoaded || !dailyLoaded || !distributionLoaded || !monthlyLoaded) {
+          console.log("Some charts failed to load, retrying...");
+
+          if (!transactionsLoaded) loadChart("transactions", "/get_transactions_chart");
+          if (!dailyLoaded) loadChart("daily", "/get_sales_chart");
+          if (!distributionLoaded) loadChart("distribution", "/get_distribution_chart");
+          if (!monthlyLoaded) loadChart("monthly", "/get_monthly_chart");
+        }
+      }
+
+      function loadChart(chartId, url, retryCount = 0) {
+        const maxRetries = 3;
+        console.log("Loading chart:", chartId, "from:", url, "attempt:", retryCount + 1);
+
+        $("#" + chartId + "Loading").show();
+        $("#" + chartId + "Chart").hide();
+
+        $.ajax({
+          url: url,
+          type: "POST",
+          timeout: 30000, 
+          success: function (response) {
+            console.log("Chart response for", chartId, ":", response);
+
+            $("#" + chartId + "Loading").hide();
+
+            if (response && response.success && response.chart) {
+              console.log(
+                "Chart data received for",
+                chartId,
+                "length:",
+                response.chart.length
+              );
+
+              displayChart(chartId, response.chart);
+            } else {
+              console.error("Invalid response for", chartId, ":", response);
+              const errorMsg = response ? response.error : "Invalid response format";
+              handleChartError(chartId, errorMsg, url, retryCount, maxRetries);
+            }
+          },
+          error: function (xhr, status, error) {
+            console.error("AJAX error for", chartId, ":", status, error);
+            $("#" + chartId + "Loading").hide();
+            handleChartError(chartId, "Server error: " + error, url, retryCount, maxRetries);
+          },
+        });
+      }
+
+      function displayChart(chartId, chartData) {
+        try {
+          const imgSrc = "data:image/png;base64," + chartData;
+          const imgElement = $("#" + chartId + "Chart");
+
+          const testImg = new Image();
+
+          testImg.onload = function() {
+            imgElement.attr("src", imgSrc);
+            imgElement.css({
+              display: "block",
+              background: "white",
+              border: "1px solid #ddd",
+              "max-width": "100%",
+              height: "auto",
+            });
+            console.log(chartId + " chart loaded successfully");
+          };
+
+          testImg.onerror = function() {
+            console.error("Failed to load image for", chartId);
+            showErrorChart(chartId, "Gagal memuat gambar grafik - Corrupted data");
+          };
+
+          testImg.src = imgSrc;
+        } catch (error) {
+          console.error("Error displaying chart", chartId, ":", error);
+          showErrorChart(chartId, "Error displaying chart: " + error.message);
+        }
+      }
+
+      function handleChartError(chartId, error, url, retryCount, maxRetries) {
+        if (retryCount < maxRetries) {
+          console.log("Retrying chart load for", chartId, "attempt", retryCount + 2);
+          setTimeout(() => {
+            loadChart(chartId, url, retryCount + 1);
+          }, 1000 * (retryCount + 1)); 
+        } else {
+          console.error("Max retries reached for", chartId);
+          showErrorChart(chartId, error + " (Max retries reached)");
+        }
+      }
+
+      function showErrorChart(chartId, error) {
+        console.error("Showing error chart for", chartId, ":", error);
+
+        const errorHtml = `
+        <div style="text-align: center; padding: 20px; color: #dc3545; background-color: #fff; border-radius: 8px;">
+            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; margin-bottom: 10px; color: #dc3545;"></i>
+            <h4>Gagal Memuat Grafik</h4>
+            <p style="margin: 10px 0; font-size: 14px; color: #666;">${error}</p>
+            <div style="margin-top: 15px;">
+                <button onclick="retryChart('${chartId}')" class="btn btn-primary" style="margin-right: 10px; padding: 8px 16px;">
+                    <i class="fas fa-redo"></i> Coba Lagi
+                </button>
+                <button onclick="loadCharts()" class="btn btn-secondary" style="padding: 8px 16px; background: #6c757d;">
+                    <i class="fas fa-sync"></i> Refresh Semua
+                </button>
+            </div>
+        </div>
+    `;
+
+        const chartElement = $("#" + chartId + "Chart");
+        if (chartElement.length) {
+          chartElement.html(errorHtml);
+          chartElement.css({
+            display: "block",
+            background: "#f8f9fa",
+            border: "1px solid #ddd",
+            "border-radius": "8px"
+          });
+        } else {
+          const parent = $("#" + chartId + "Loading").parent();
+          parent.append('<div id="' + chartId + 'Chart">' + errorHtml + '</div>');
+        }
+      }
+
+      function retryChart(chartId) {
+        console.log("Retrying chart:", chartId);
+        const url = chartId === 'transactions' ? '/get_transactions_chart' :
+                   chartId === 'daily' ? '/get_sales_chart' :
+                   chartId === 'distribution' ? '/get_distribution_chart' :
+                   '/get_monthly_chart';
+
+        $("#" + chartId + "Loading").show();
+        $("#" + chartId + "Chart").hide();
+
+        loadChart(chartId, url);
+      }
+
+      function checkFileExists() {
+        $.ajax({
+          url: "/check_file",
+          type: "GET",
+          success: function (response) {
+            if (response.exists) {
+              $("#fileName").text(response.filename);
+              $("#fileStatus").text("File tersedia").addClass("success");
+              $("#deleteBtn").show();
+
+              $("#uploadSectionDisabled").show();
+              $("#uploadSectionEnabled").hide();
+            } else {
+              $("#fileName").text("Tidak ada file");
+              $("#fileStatus").text("File tidak ditemukan").addClass("error");
+              $("#deleteBtn").hide();
+
+              $("#uploadSectionDisabled").hide();
+              $("#uploadSectionEnabled").show();
+            }
+          },
+          error: function () {
+            $("#fileName").text("Error checking file");
+            $("#fileStatus").text("Gagal memeriksa file").addClass("error");
+            $("#deleteBtn").hide();
+
+            $("#uploadSectionDisabled").hide();
+            $("#uploadSectionEnabled").show();
+          },
+        });
+      }
+
+      function deleteFile() {
+        if (confirm("Apakah Anda yakin ingin menghapus file data penjualan?")) {
+          showLoading();
+
+          $.ajax({
+            url: "/delete_file",
+            type: "DELETE",
+            success: function (response) {
+              hideLoading();
+              if (response.success) {
+                showMessage("File berhasil dihapus", "success");
+                checkFileExists();
+                loadCharts(); 
+              } else {
+                showMessage(response.error || "Gagal menghapus file", "error");
+              }
+            },
+            error: function () {
+              hideLoading();
+              showMessage("Gagal terhubung ke server", "error");
+            },
+          });
+        }
+      }
+
+      $("#uploadForm").on("submit", function (e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+        showLoading();
+
+        $.ajax({
+          url: "/upload_file",
+          type: "POST",
+          data: formData,
+          processData: false,
+          contentType: false,
+          success: function (response) {
+            hideLoading();
+            if (response.success) {
+              showMessage("File berhasil diupload", "success");
+              document.getElementById("uploadForm").reset();
+              checkFileExists();
+              loadCharts(); 
+            } else {
+              showMessage(response.error || "Gagal mengupload file", "error");
+            }
+          },
+          error: function () {
+            hideLoading();
+            showMessage("Gagal terhubung ke server", "error");
+          },
+        });
+      });
+
+      function showLoading() {
+        $("#loadingOverlay").show();
+      }
+
+      function hideLoading() {
+        $("#loadingOverlay").hide();
+      }
+
+      function showMessage(message, type) {
+        const alert = $("#messageAlert");
+        const icon = $("#alertIcon");
+        const messageEl = $("#alertMessage");
+
+        messageEl.text(message);
+
+        if (type === "success") {
+          alert.removeClass("alert-error").addClass("alert-success");
+          icon.removeClass("fa-exclamation-circle").addClass("fa-check-circle");
+        } else {
+          alert.removeClass("alert-success").addClass("alert-error");
+          icon.removeClass("fa-check-circle").addClass("fa-exclamation-circle");
+        }
+
+        alert.show();
+
+        setTimeout(function () {
+          alert.fadeOut();
+        }, 5000);
+
+        $("html, body").animate({ scrollTop: 0 }, "fast");
+      }
+    </script>
+
+    <style>
+      .section {
+        margin-bottom: 50px;
+      }
+
+      .section-title {
+        font-size: 1.8rem;
+        color: #333;
+        margin-bottom: 25px;
+        text-align: center;
+        font-weight: 600;
+      }
+
+      .card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        margin-bottom: 30px;
+        overflow: hidden;
+      }
+
+      .card-body {
+        padding: 30px;
+      }
+
+      .file-item {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        margin-bottom: 20px;
+      }
+
+      .file-icon {
+        font-size: 2.5rem;
+      }
+
+      .file-data {
+        flex: 1;
+      }
+
+      .file-name {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 5px;
+      }
+
+      .file-status {
+        font-size: 0.9rem;
+        color: #666;
+      }
+
+      .file-status.success {
+        color: #27ae60;
+      }
+
+      .file-status.error {
+        color: #e74c3c;
+      }
+
+      .upload-section {
+        margin-top: 30px;
+        padding-top: 30px;
+        border-top: 1px solid #e0e0e0;
+      }
+
+      .upload-section h3 {
+        margin-bottom: 20px;
+        color: #333;
+      }
+
+      .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+        gap: 30px;
+        margin-top: 30px;
+      }
+
+      .chart-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+      }
+
+      .chart-card h3 {
+        background: #f8f9fa;
+        padding: 20px;
+        margin: 0;
+        color: #333;
+        font-weight: 600;
+        border-bottom: 1px solid #e0e0e0;
+      }
+
+      .chart-container {
+        padding: 20px;
+        text-align: center;
+        min-height: 400px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+      }
+
+      .chart-container img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        display: block;
+        background: white;
+      }
+
+      .loading-spinner {
+        font-size: 2rem;
+        color: #667eea;
+      }
+
+      .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+
+      .loading-content {
+        background: white;
+        padding: 40px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+
+      .loading-content .spinner {
+        margin: 0 auto 20px;
+      }
+
+      .alert {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 300px;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .alert-success {
+        background: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+      }
+
+      .alert-error {
+        background: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+      }
+
+      .alert-warning {
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        color: #856404;
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin: 20px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .alert-warning i {
+        font-size: 1.2rem;
+      }
+
+      .alert-content {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 15px 20px;
+      }
+
+      .upload-section-disabled {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        margin-bottom: 30px;
+        overflow: hidden;
+      }
+
+      .btn-danger {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .btn-danger:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+      }
+
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 0.875rem;
+      }
+
+      .btn-primary {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      .btn-primary:hover {
+        background: #0056b3;
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      .btn-secondary:hover {
+        background: #545b62;
+        transform: translateY(-1px);
+      }
+
+      @media (max-width: 768px) {
+        .header {
+          flex-direction: column;
+          gap: 20px;
+          text-align: center;
+        }
+
+        .header-content {
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .nav {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .file-item {
+          flex-direction: column;
+          text-align: center;
+          gap: 15px;
+        }
+
+        .charts-grid {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+
+        .chart-card h3 {
+          font-size: 1.1rem;
+        }
+
+        .alert {
+          right: 10px;
+          left: 10px;
+          min-width: auto;
+        }
+      }
+    </style>
+  </body>
+</html>
